@@ -125,8 +125,8 @@ def enrich_event(client: Groq, drugs: str, reactions: str) -> EventEnrichment:
     )
 
     #chat_completion is the respons ebudnle returned by the api 
-    raw_json = chat_completion.choices[0].message.content # get the text string written by ai, message is the metadata sbout the role and the promt, , choices is lst of answers the model geenrated, you cna ask a llm for multiple answers and htenpick, we didnt we jsut asked for 1 chih is hwy it is sety oty thef irst 1 at 0 
-    return EventEnrichment.model_validate_json(raw_json) # passes the respobse to my pydantic class whcih is eventenrichement , model vlaidate json says make the text into json data, 
+    raw_json = chat_completion.choices[0].message.content # get the text string written by ai, message is the metadata sbout the role and the prompt, choices is list of answers the model generated, you can ask a llm for multiple answers and then pick. 
+    return EventEnrichment.model_validate_json(raw_json) # passes the respobse to my pydantic class whcih is eventenrichement , model validate json says make the text into json data, 
 
 # ---------------------------------------------------------
 # 4. Main Processing Loop
@@ -201,8 +201,8 @@ def main():
                 drugs, reactions, enriched.clinical_severity, enriched.event_category, enriched.risk_score, enriched.summary,
                 safety_report_id, drugs, reactions, enriched.clinical_severity, enriched.event_category, enriched.risk_score, enriched.summary
             )
-            cursor.execute(insert_sql, params) # sends merge query and data to snwoflake 
-            conn.commit() # commits the transatioun to the databse immediatly so change is permanent 
+            cursor.execute(insert_sql, params) # sends merge query and data to snowflake 
+            conn.commit() # commits the transaction to the databse immediatly so change is permanent 
 
         print("\nAll records enriched and merged into fda_DB.ENRICHED.ADVERSE_EVENTS_ENRICHED successfully!")
 
