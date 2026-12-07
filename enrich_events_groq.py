@@ -78,8 +78,8 @@ def get_snowflake_connection():
     )
     #connect to snowflake schema 
     return snowflake.connector.connect(
-        account=os.getenv("SNOWFLAKE_ACCOUNT", "DZOKCNJ-VC37479"),
-        user=os.getenv("SNOWFLAKE_USER", "GEORGIAMLWEBB"),
+        account=os.getenv("SNOWFLAKE_ACCOUNT"),
+        user=os.getenv("SNOWFLAKE_USER"),
         private_key=pkb,
         role="FDA_ROLE",
         warehouse="FDA_WH",
