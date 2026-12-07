@@ -4,16 +4,16 @@
 import os #library that interacts with operating systems
 import json #library for parsing and formatting json data 
 from typing import Literal # restricts a string field to set values 
-from pydantic import BaseModel, Field, field_validator # base model is like a template used to structure data models with expected values - type hints Field adds metadata, constraints and validaiton rules to columns in the data model 
+from pydantic import BaseModel, Field, field_validator # base model is like a template used to structure data models with expected values - type hints. Field adds metadata, constraints and validation rules to columns in the data model 
 from groq import Groq # library that helps to interact with groq
 import snowflake.connector # library for connecting with snowflake 
 from cryptography.hazmat.backends import default_backend #this function gives code access to OpenSSL the standard crytographic engine 
 from cryptography.hazmat.primitives import serialization #hazmat serves as a warning that incorrect use of these functions can lead to security malfunctions 
-# serializati8on is the ability to convert data into a format that can be saved to disk, moved over a netowrk and relaoded later 
+# serialization is the ability to convert data into a format that can be saved to disk, moved over a network and reloaded later 
 # ---------------------------------------------------------
 # 1. Pydantic Pharmacovigilance Schema
 # ---------------------------------------------------------
-# so this desrcibes the 4 columns the llm must create and the values of those columns it is allowed to return 
+# so this describes the 4 columns the llm must create and the values of those columns it is allowed to return 
 class EventEnrichment(BaseModel): # create schema called EventEnrichment, use basemodel template which has predefined data validation and json parsing abilities 
     clinical_severity: Literal["Mild", "Moderate", "Severe", "Critical / Fatal"] = Field(
         description="Assessed clinical severity of the adverse reaction." # model must return 'mild', 'moderate', 'severe', or 'critical / fatal' 
@@ -52,14 +52,14 @@ class EventEnrichment(BaseModel): # create schema called EventEnrichment, use ba
 # 2. Snowflake Connection Helper (Key-Pair Auth)
 # ---------------------------------------------------------
 def get_snowflake_connection():
-    with open("rsa_key.p8", "rb") as key_file: #rsa is digital credential, always public key and private key that are linked 
+    with open("rsa_key.p8", "rb") as key_file: #rsa is digital credential, always public key and private key that are linked. #As soon as Python finishes the indented block underneath with, it automatically closes the file—even if an error happens halfway through reading it.
         #public key is given to snowflake, when I set up my snowflake account I ran command ALTER USER GEORGIAMLWEBB SET RSA_PUBLIC_KEY='MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA...';
         #private key is on my computer
         key_data = key_file.read()
 
     #private keys are either PEM or DER, PEM is plain text starting with -----BEGIN PRIVATE KEY-----
     if b"-----BEGIN" in key_data:
-        p_key = serialization.load_pem_private_key( #prarses the key 
+        p_key = serialization.load_pem_private_key( #parses the key 
             key_data,
             password=os.getenv("SNOWFLAKE_PRIVATE_KEY_PASSPHRASE", "").encode() or None,#checks if key was encrypted with a passphrase read from enivronment variables , if no passphrase was set it passes none 
             backend=default_backend()
@@ -92,17 +92,6 @@ def get_snowflake_connection():
 # ---------------------------------------------------------
 #creates function named enrich_event that takes parameters groq, drugs, reactions , will return a model that hasa schema defined by event enrichment pydantic model 
 def enrich_event(client: Groq, drugs: str, reactions: str) -> EventEnrichment:
-    # this is text sent to llm, 
-    #Medication: Ibuprofen
-    #Adverse Reactions: rash
-
-    #Return ONLY a valid JSON object matching this schema:
-    #{
-    # "clinical_severity": "Mild" | "Moderate" | "Severe" | "Critical / Fatal",
-    # "event_category": "Known Side Effect" | "Medication / Administration Error" | "Overdose / Toxicity" | "Drug Interaction" | "Product Quality / Defect" | "Other",
-    # "risk_score": <int 1-5>,
-    # "summary": "<concise 1-2 sentence clinical summary>"
-    #}
     prompt = f"""Medication: {drugs}
     Adverse Reactions: {reactions}
 
@@ -136,7 +125,7 @@ def enrich_event(client: Groq, drugs: str, reactions: str) -> EventEnrichment:
     )
 
     #chat_completion is the respons ebudnle returned by the api 
-    raw_json = chat_completion.choices[0].message.content # get the text string writtne by ai, message is te metadats sbout the role and the promt, , choices is lst of answers the model geenrated, you cna ask a llm for multiple answers and htenpick, we didnt we jsut asked for 1 chih is hwy it is sety oty thef irst 1 at 0 
+    raw_json = chat_completion.choices[0].message.content # get the text string written by ai, message is the metadata sbout the role and the promt, , choices is lst of answers the model geenrated, you cna ask a llm for multiple answers and htenpick, we didnt we jsut asked for 1 chih is hwy it is sety oty thef irst 1 at 0 
     return EventEnrichment.model_validate_json(raw_json) # passes the respobse to my pydantic class whcih is eventenrichement , model vlaidate json says make the text into json data, 
 
 # ---------------------------------------------------------
@@ -199,7 +188,7 @@ def main():
                 (safety_report_id, reported_drugs, adverse_reactions, clinical_severity, event_category, risk_score, summary)
             VALUES (%s, %s, %s, %s, %s, %s, %s)
         """
-        #idx is short for index, it is a counter which counts which item you are starting with 1, return 3 variables saety report id, drugs, reactions 
+        #idx is short for index, it is a counter which counts which item you are starting with 1, return 3 variables safety report id, drugs, reactions 
         for idx, (safety_report_id, drugs, reactions) in enumerate(records, 1):
             print(f"[{idx}/{len(records)}] Enriching ID {safety_report_id}...")
             #[1/50] Enriching ID 1001...
